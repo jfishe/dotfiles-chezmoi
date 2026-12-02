@@ -27,7 +27,7 @@
     "userMessageBackgroundHover": "#586e75",
     "bashMessageBackgroundColor": "#073642",
     "memoryBackgroundColor": "#073642",
-    "selectionBg": "#586e75",
+    "selectionBg": "#0b4865",
     "composerSidebarBackground": "#073642",
     "rate_limit_fill": "#268bd2",
     "rate_limit_empty": "#073642",
