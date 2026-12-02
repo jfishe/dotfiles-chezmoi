@@ -1,5 +1,5 @@
 # Packages installed via winget by
-# .chezmoiscripts/run_onchange_install-packages.ps1.tmpl on `chezmoi apply`.
+# .chezmoiscripts/run_onchange_before_00-install-packages.ps1.tmpl on `chezmoi apply`.
 #
 # Fields per package:
 #   id        (required) winget package identifier, matched with --exact

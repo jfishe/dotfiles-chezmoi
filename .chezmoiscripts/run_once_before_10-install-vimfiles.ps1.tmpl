@@ -13,8 +13,16 @@ if (Test-Path -LiteralPath $VimfilesPath) {
     exit 0
 }
 
+# Git may have just been installed by run_onchange_before_00-install-packages
+# in this same `chezmoi apply`; pick up the PATH it wrote to the registry.
+$env:Path = @(
+    [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    [Environment]::GetEnvironmentVariable('Path', 'User')
+) -join ';'
+
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
-    throw "git.exe not found on PATH. Install Git for Windows first, then " +
+    throw "git.exe not found on PATH. Git for Windows is normally installed " +
+          "by run_onchange_before_00-install-packages; install it, then " +
           "re-run 'chezmoi apply' -- this script retries automatically " +
           "since it only records success once the clone completes."
 }

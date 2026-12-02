@@ -7,8 +7,12 @@ Personal dotfiles, managed with [chezmoi].
 ```sh
 winget install --Id twpayne.chezmoi
 
-chezmoi init --apply jfishe/dotfiles-chezmoi
+chezmoi init --apply --use-builtin-git true jfishe/dotfiles-chezmoi
 ```
+
+Git does not need to be installed first: chezmoi clones with its built-in git,
+and the packages script installs Git for Windows (user scope,
+`winget/git_options.ini`) before the vimfiles clone runs.
 
 To pull down and apply later changes:
 
@@ -104,7 +108,7 @@ chezmoi apply
 
 `.chezmoidata/packages.yaml` lists [winget] package IDs,
 installed via a `run_onchange_` script
-`.chezmoiscripts/run_onchange_install-packages.ps1.tmpl`)
+`.chezmoiscripts/run_onchange_before_00-install-packages.ps1.tmpl`)
 `chezmoi apply` keeps them in sync.
 Installs use `--scope user` (no elevation)
 unless a package overrides `scope`.
@@ -164,7 +168,7 @@ pixi global install nodejs perl
 
 `chezmoi apply` clones and links [Vim configuration] automatically:
 
-- `run_once_before_install-vimfiles.ps1.tmpl` clones the repo (with submodules)
+- `run_once_before_10-install-vimfiles.ps1.tmpl` clones the repo (with submodules)
   to `$env:LOCALAPPDATA\vimfiles` exactly once per machine.
   It is guarded to do nothing if that path already exists, and
   will never reset, re-clone, or otherwise touch an existing checkout ---
