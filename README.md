@@ -4,25 +4,42 @@ Personal dotfiles, managed with [chezmoi].
 
 ## Installation
 
-```sh
+[winget]
+behavior changes if user cannot create local symbolic links.
+Enable Developer Mode in Windows Settings and
+confirm expected settings.
+
+```powershell
+fsutil behavior query SymlinkEvaluation
+
+# Output:
+Local-to-local symbolic link evaluation is: ENABLED
+Local-to-remote symbolic link evaluation is: ENABLED
+```
+
+If not enabled, `winget` will add each standalone application to `$env:PATH`.
+Otherwise, standalone applications get symbolic links
+in `$env:LOCALAPPDATA\Microsoft\WinGet\Links`.
+
+```powershell
 winget install --Id twpayne.chezmoi
 
 chezmoi init --apply --use-builtin-git true jfishe/dotfiles-chezmoi
 ```
 
-Git does not need to be installed first: chezmoi clones with its built-in git,
+Git does not need to be installed first: `chezmoi` clones with its built-in git,
 and the packages script installs Git for Windows (user scope,
-`winget/git_options.ini`) before the vimfiles clone runs.
+`winget/git_options.ini`) before the `vimfiles` clone runs.
 
 To pull down and apply later changes:
 
-```sh
+```powershell
 chezmoi update
 ```
 
 Or review changes before applying:
 
-```sh
+```powershell
 chezmoi diff
 chezmoi apply
 ```
@@ -39,7 +56,8 @@ chezmoi apply
 3. Move Vim up in the `PATH`, so that `git`'s Vim does not conflict.
 
 `README.md` and `LICENSE.txt` are excluded from application via
-`.chezmoiignore` --- they document this repo, not files to place in `$HOME`.
+`.chezmoiignore` --- they document this repository,
+not files to place in `$HOME`.
 
 ## What's managed
 
@@ -47,7 +65,7 @@ chezmoi apply
   `SSH_AUTH_SOCK` for
   [KeeAgent],
   KeePass2's SSH agent --- KeePass2 + KeeAgent must be running)
-- **Git** --- `.gitconfig`, global gitignore/gitattributes, commit message
+- **Git** --- `.gitconfig`, global `gitignore/gitattributes`, commit message
   template
   - `pull.rebase = merges` to avoid merge commits on pull
   - `delta` as pager and interactive diff filter
@@ -57,11 +75,11 @@ chezmoi apply
     Word, `diff=astextplain` for PDF); `diff.excel.command` runs
     `xldiff.bat` (installed under `AppData\Local\Microsoft\WindowsApps`,
     which is on `PATH` by default on Windows). It wraps Microsoft's
-    SpreadsheetCompare (via `AppVLP.exe` when present).
-  - `rerere` enabled/autoupdate, `diff3` conflict style, `vimdiff` as
+    `SpreadsheetCompare` (via `AppVLP.exe` when present).
+  - `rerere` enabled/auto-update, `diff3` conflict style, `vimdiff` as
     diff/merge tool
   - `[include]` pulls in an untracked, installation-specific
-    `~/.dotfiles/.gitconfig` (e.g. for a credential helper)
+    `~/.dotfiles/.gitconfig` (e.g., for a credential helper)
 - **Editor** --- `.editorconfig`
 - **Windows Terminal** --- [starship] prompt config
   (`follow_symlinks = false`); mintty (Git Bash terminal) config with
@@ -72,7 +90,7 @@ chezmoi apply
   `home`; Windows PowerShell plus Git Bash on `work`). Since it's a template,
   changes made in Terminal's settings UI must be copied back into
   `settings.json.tmpl` by hand (`chezmoi re-add` skips templates).
-  - OSC 133 [shell integration]: `autoMarkPrompts` and `showMarksOnScrollbar`,
+  - OSC 133 [shell integration][]: `autoMarkPrompts` and `showMarksOnScrollbar`,
     `ctrl+up`/`ctrl+down` jump between prompt marks (`scrollToMark`), plus
     `selectCommand`/`selectOutput` actions
   - Bundled `Tinty` color scheme (tinted8 Github Dark High Contrast) with
@@ -106,7 +124,7 @@ chezmoi apply
 
 ## Windows Packages (winget)
 
-`.chezmoidata/packages.yaml` lists [winget] package IDs,
+`.chezmoidata/packages.yaml` lists [winget][1] package IDs,
 installed via a `run_onchange_` script
 `.chezmoiscripts/run_onchange_before_00-install-packages.ps1.tmpl`)
 `chezmoi apply` keeps them in sync.
@@ -115,7 +133,7 @@ unless a package overrides `scope`.
 Already-installed packages are skipped.
 Packages can be restricted to a profile via a `profiles: [...]` list;
 omit it to install everywhere.
-[Winget] "answer files" (silent-install config for packages like Git)
+[Winget][1] "answer files" (silent-install config for packages like Git)
 live as `.ini` files under `winget/`
 (excluded from application via `.chezmoiignore`) and
 are referenced by name from `packages.yaml`.
@@ -128,7 +146,7 @@ never uninstalls a package removed from the list.
 
 [Git for Windows silent or unattended installation]
 allows changes from the default options,
-supported by [winget].
+supported by [winget][1].
 
 [ElateralLtd git commit template] provides a template, which was updated
 per [Conventional Commits].
@@ -210,10 +228,11 @@ in `.bash_profile`, depending on the [KeeAgent] settings in [KeePass2].
 MIT --- see [LICENSE.txt].
 
 [chezmoi]: https://www.chezmoi.io/
+[winget]: https://github.com/microsoft/winget-cli/issues/3498
 [KeeAgent]: https://gist.github.com/strarsis/e533f4bca5ae158481bbe53185848d49
 [starship]: https://starship.rs
 [shell integration]: https://learn.microsoft.com/en-us/windows/terminal/tutorials/shell-integration
-[winget]: https://learn.microsoft.com/en-us/windows/package-manager/winget/
+[1]: https://learn.microsoft.com/en-us/windows/package-manager/winget/
 [Git for Windows silent or unattended installation]: https://gitforwindows.org/silent-or-unattended-installation.html
 [ElateralLtd git commit template]: https://github.com/ElateralLtd/git-commit-template
 [Conventional Commits]: https://www.conventionalcommits.org/en/v1.0.0/
