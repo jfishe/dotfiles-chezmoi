@@ -120,7 +120,7 @@ not files to place in `$HOME`.
 - **WSL** --- `.wslconfig` (GUI app support everywhere; mirrored networking +
   loopback only on the `home` profile)
 - **uv** --- global `uv.toml` (`exclude-newer = "7 days"`, to avoid pulling in
-  packages published very recently)
+  packages published very recently; see [Updating](#updating))
 
 ## Windows Packages (winget)
 
@@ -141,6 +141,44 @@ Editing `packages.yaml` re-triggers the install script
 on the next `chezmoi apply`;
 this is install-only and
 never uninstalls a package removed from the list.
+Installs take the newest release at least 7 days old
+(see [Updating](#updating)).
+
+## Updating
+
+`Update-Dotfiles.ps1` (in the source directory, not applied) updates the
+winget packages in `packages.yaml` for this profile, uv tools and pixi
+global environments, skipping releases younger than 7 days: most malicious
+or broken releases are yanked within days.
+
+```powershell
+cd (chezmoi source-path)
+./Update-Dotfiles.ps1
+$env:COOLDOWN_DAYS = 0; ./Update-Dotfiles.ps1  # newest, e.g., for an urgent fix
+Remove-Item Env:COOLDOWN_DAYS
+```
+
+| Source                  | Cool down                                       |
+| ----------------------- | ----------------------------------------------- |
+| winget (incl. uv, pixi) | Manifest in [microsoft/winget-pkgs] 7+ days old |
+| uv tools                | `exclude-newer` in `AppData/Roaming/uv/uv.toml` |
+| pixi global packages    | `exclude-newer = "7d"` in the global manifest   |
+| prek hooks              | `cooldown_days` in `prek.toml`                  |
+
+- The `WingetCooldown` module (`WingetCooldown.psd1`) does the winget check.
+  `chezmoi apply` sets the pixi cutoff. prek's config is
+  `AppData/Roaming/prek/prek.toml`.
+- The winget check uses the GitHub API: 60 requests/hour unauthenticated,
+  one or more per package with a newer release. Set `$env:GITHUB_TOKEN`
+  or `gh auth login` to raise the limit.
+- `COOLDOWN_DAYS=0` does not stick: the pixi manifest goes back to 7 days.
+- Narrower overrides for one package:
+
+  ```powershell
+  winget upgrade --id <id> --exact
+  uv tool upgrade ruff --exclude-newer-package ruff=2026-12-04
+  pixi global exclude-newer exempt <package>
+  ```
 
 ## Git for Windows
 
@@ -251,3 +289,4 @@ MIT --- see [LICENSE.txt].
 [Conquer of Completion]: https://github.com/neoclide/coc.nvim
 [KeePass2]: https://keepass.info/
 [LICENSE.txt]: LICENSE.txt
+[microsoft/winget-pkgs]: https://github.com/microsoft/winget-pkgs

@@ -2,3 +2,6 @@ README.md
 LICENSE.txt
 tags
 winget
+Update-Dotfiles.ps1
+WingetCooldown.psm1
+WingetCooldown.psd1

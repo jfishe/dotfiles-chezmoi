@@ -1,0 +1,24 @@
+{{- if eq .chezmoi.os "windows" -}}
+#Requires -Version 5.1
+$ErrorActionPreference = 'Stop'
+
+# Hold back pixi global packages uploaded in the last 7 days (the same
+# release cooldown as uv.toml, prek.toml and Update-Dotfiles.ps1). Sets
+# exclude-newer in ~/.pixi/manifests/pixi-global.toml without managing that
+# file, which `pixi global install` rewrites.
+
+# pixi may have just been installed by run_onchange_before_00-install-packages
+# in this same `chezmoi apply`; pick up the PATH it wrote to the registry.
+$env:Path = @(
+    [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    [Environment]::GetEnvironmentVariable('Path', 'User')
+) -join ';'
+
+if (-not (Get-Command pixi -ErrorAction SilentlyContinue)) {
+    Write-Warning 'pixi not found on PATH; skipping pixi global exclude-newer'
+    exit 0
+}
+
+pixi global exclude-newer set 7d --no-sync
+if ($LASTEXITCODE -ne 0) { throw "pixi global exclude-newer set exited $LASTEXITCODE" }
+{{- end -}}

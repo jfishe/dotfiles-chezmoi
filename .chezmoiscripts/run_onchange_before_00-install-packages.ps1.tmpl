@@ -17,6 +17,14 @@ $packages = @'
 {{ $pkgs | toJson }}
 '@ | ConvertFrom-Json
 
+# Release cooldown (COOLDOWN_DAYS, default 7). Editing the module re-runs
+# this script:
+#   WingetCooldown.psd1 hash: {{ include "WingetCooldown.psd1" | sha256sum }}
+#   WingetCooldown.psm1 hash: {{ include "WingetCooldown.psm1" | sha256sum }}
+Import-Module (Join-Path '{{ .chezmoi.sourceDir }}' 'WingetCooldown.psd1') -Force
+$cooldownDays = Get-CooldownDays
+Write-Host "Cooldown: $cooldownDays days"
+
 $failures = @()
 
 foreach ($pkg in $packages) {
@@ -29,9 +37,19 @@ foreach ($pkg in $packages) {
         continue
     }
 
+    $version = Get-WingetCooldownVersion -Id $pkg.id -Days $cooldownDays
+    if (-not $version) {
+        Write-Warning ("    no release older than $cooldownDays days; " +
+            "retry with `$env:COOLDOWN_DAYS = 0; chezmoi apply")
+        $failures += $pkg.id
+        continue
+    }
+    Write-Host "    installing $version"
+
     $scope = if ($pkg.scope) { $pkg.scope } else { 'user' }
     $installArgs = @(
-        'install', '--exact', '--id', $pkg.id, '--source', 'winget',
+        'install', '--exact', '--id', $pkg.id, '--version', $version,
+        '--source', 'winget',
         '--scope', $scope,
         '--accept-package-agreements', '--accept-source-agreements',
         '--disable-interactivity', '--silent'
