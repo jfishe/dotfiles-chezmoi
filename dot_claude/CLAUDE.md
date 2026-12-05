@@ -1,14 +1,14 @@
 # Python Project Rules
 
 <!-- Generated from pydevtools.com, the Python Developer Tooling Handbook -->
-<!-- Last verified against: uv 0.11.26, ruff 0.15.20, pyrefly 1.1.1, ty 0.0.56, pytest 9.1.1, prek 0.4.6, pre-commit 4.6.0 -->
+<!-- Last verified against: uv 0.13.10, ruff 0.17.6, pyrefly 1.5.0, ty 1.1.0, pytest 9.2.0, prek 0.5.12, pre-commit 4.7.0 -->
 <!-- Full explanations: https://pydevtools.com/handbook/explanation/modern-python-project-setup-guide-for-ai-assistants/ -->
 
-## Package management
+## Manage packages
 
 This project uses uv. Do not use pip, pip-tools, poetry, or conda.
 
-- Add runtime dependency: `uv add <package>` (writes to `[project.dependencies]`)
+- Add runtime dependency: `uv add <package>` (writes to the `project.dependencies` array)
 - Add dev dependency: `uv add --dev <package>` (writes to `[dependency-groups]` per PEP 735)
 - Remove dependency: `uv remove <package>`
 - Sync environment from lockfile: `uv sync`
@@ -16,7 +16,7 @@ This project uses uv. Do not use pip, pip-tools, poetry, or conda.
 - Upgrade locked versions: `uv lock --upgrade`
 - Commit `uv.lock` to version control (current uv guidance is to commit it for applications, CLIs, and libraries)
 
-## Running code
+## Run code
 
 Always use `uv run` to execute Python code and tools. Never call `python`, `pytest`, `ruff`, or other tools directly. They may not resolve to the project's virtual environment.
 
@@ -25,13 +25,14 @@ Always use `uv run` to execute Python code and tools. Never call `python`, `pyte
 - Run a tool: `uv run pytest`, `uv run ruff check .`
 - One-off tool (not a project dependency): `uvx <tool>`
 
-## Creating new projects
+## Create new projects
 
-- Application or script: `uv init project-name`
-- Library or distributable package: `uv init --package project-name`
+- Application or CLI package: `uv init project-name`
+- Library without a console script: `uv init --lib project-name`
+- Internal script or non-package project: `uv init --no-package project-name`
 - Always use `pyproject.toml` for metadata (PEP 621). Never create `setup.py`, `setup.cfg`, or `requirements.txt`.
 
-## Testing
+## Test code
 
 - Framework: pytest
 - Run tests: `uv run pytest`
@@ -39,8 +40,13 @@ Always use `uv run` to execute Python code and tools. Never call `python`, `pyte
 - Test file naming: `test_*.py`
 - Test function naming: `test_*`
 - No `__init__.py` needed in `tests/`
+- Coverage: `uv add --dev coverage`, then `uv run coverage run -m pytest` and `uv run coverage report`
 
-## Linting and formatting
+## Configure continuous integration
+
+Use `astral-sh/setup-uv@v10.4.0` in GitHub Actions. Let uv install Python and sync the locked environment; do not add a separate `actions/setup-python` step unless the workflow has a specific non-uv requirement.
+
+## Lint and format code
 
 - Tool: ruff (handles both linting and formatting)
 - Lint: `uv run ruff check .`
@@ -49,26 +55,26 @@ Always use `uv run` to execute Python code and tools. Never call `python`, `pyte
 - Check formatting: `uv run ruff format --check .`
 - Configuration lives in `pyproject.toml` under `[tool.ruff]`
 
-## Type checking
+## Check types
 
-- Tool: pyrefly (preferred), ty, or mypy
+- Tool: pyrefly, ty (preferred), or mypy
 - Run: `uv run pyrefly check`, `uv run ty check`, or `uv run mypy .`
 - Configuration lives in `pyproject.toml` under `[tool.pyrefly]`, `[tool.ty]`, or `[tool.mypy]`
 
-## Code style
+## Follow code style
 
 - Follow ruff's defaults for formatting (88 char line length, double quotes, spaces)
 - Import sorting is handled by ruff (`isort` rules enabled via `select = ["I"]`)
 - Do not add `# type: ignore` comments without an error code
 
-## Pre-commit hooks
+## Install pre-commit hooks
 
 - Tool: prek (preferred) or pre-commit
-- Install prek hooks: `uvx prek install`
-- Install pre-commit hooks: `uvx pre-commit install`
-- Do not install pre-commit or prek with pip. Use `uvx`.
+- Install prek hooks: `uv add --dev prek`, then `uv run prek install`
+- Install pre-commit hooks: `uv add --dev pre-commit`, then `uv run pre-commit install`
+- Do not install pre-commit or prek with pip. Add one runner as a project development dependency.
 
-## What NOT to do
+## Avoid these practices
 
 - Do not create or activate virtual environments manually. uv manages `.venv/` automatically.
 - Do not install packages globally or with `pip install`.
