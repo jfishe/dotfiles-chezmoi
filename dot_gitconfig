@@ -73,6 +73,7 @@
 	wdiff = diff --word-diff
 	sh = show --name-only
 	prs = ! gh search prs --owner jfishe --state open --limit 200 --json repository --jq '.[].repository.nameWithOwner' | sort -u
+	issues = ! gh search issues --owner jfishe --state open --limit 200 --json repository --jq '.[].repository.nameWithOwner' | sort -u
 [pull]
 	rebase = merges
 [include]
