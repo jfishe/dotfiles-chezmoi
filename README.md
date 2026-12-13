@@ -240,6 +240,14 @@ pixi global install nodejs perl
 The `vimfiles` repo's own `Install-Vimfiles.ps1 -Clone`/`-Link` are superseded
 by the above for this setup.
 
+## Pandoc Settings
+
+`run_once_before_11-install-pandoc-settings.ps1.tmpl` clones [pandoc_settings]
+(templates, filters, CSL and CSS) to `$env:APPDATA\pandoc`, pandoc's user
+data directory, exactly once per machine on every profile.
+Like the vimfiles clone, it does nothing if that path already exists.
+Updates are a manual `git pull` inside `$env:APPDATA\pandoc`.
+
 ## Vim Dependencies
 
 [Vim configuration] depends on [junegunn fzf.vim].
@@ -280,6 +288,7 @@ MIT --- see [LICENSE.txt].
 [conda-forge]: https://conda-forge.org/
 [Miniforge]: https://docs.conda.io/projects/conda
 [Vim configuration]: https://github.com/jfishe/vimfiles
+[pandoc_settings]: https://github.com/jfishe/pandoc_settings
 [junegunn fzf.vim]: https://github.com/junegunn/fzf.vim
 [fzf]: https://github.com/junegunn/fzf
 [bat]: https://github.com/sharkdp/bat
