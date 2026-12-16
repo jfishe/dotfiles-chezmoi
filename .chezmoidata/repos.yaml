@@ -1,0 +1,25 @@
+# Git repositories cloned by
+# .chezmoiscripts/run_onchange_before_10-clone-repos.ps1.tmpl on `chezmoi apply`.
+#
+# Each repo is cloned only if its path does not exist yet. An existing path is
+# never reset, re-cloned or otherwise touched, so local or unpushed changes are
+# safe. Updates are a manual `git pull` inside the clone.
+#
+# Fields per repo:
+#   url       (required) git remote URL
+#   path      (required) clone destination. May reference environment
+#             variables (e.g. '$env:LOCALAPPDATA\...'); expanded at script
+#             runtime, not here.
+#   recurseSubmodules (optional, default false) pass --recurse-submodules
+#   config    (optional) list of 'key=value' git settings, each passed as
+#             `git -c key=value clone ...`
+#   profiles  (optional) list of profile names (see .chezmoi.toml.tmpl) this
+#             repo is cloned under, e.g. [work]. Omit to clone on every
+#             profile.
+repos:
+  - url: https://github.com/jfishe/vimfiles.git
+    path: '$env:LOCALAPPDATA\vimfiles'
+    recurseSubmodules: true
+    config: [core.autocrlf=false, core.eol=lf]
+  - url: https://github.com/jfishe/pandoc_settings.git
+    path: '$env:APPDATA\pandoc'

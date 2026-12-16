@@ -224,8 +224,8 @@ pixi global install nodejs perl
 
 `chezmoi apply` clones and links [Vim configuration] automatically:
 
-- `run_once_before_10-install-vimfiles.ps1.tmpl` clones the repo (with submodules)
-  to `$env:LOCALAPPDATA\vimfiles` exactly once per machine.
+- `run_onchange_before_10-clone-repos.ps1.tmpl` clones the repo (with submodules)
+  to `$env:LOCALAPPDATA\vimfiles`, as listed in `.chezmoidata/repos.yaml`.
   It is guarded to do nothing if that path already exists, and
   will never reset, re-clone, or otherwise touch an existing checkout ---
   important since submodules there may have locally-modified/unpushed commits.
@@ -242,11 +242,19 @@ by the above for this setup.
 
 ## Pandoc Settings
 
-`run_once_before_11-install-pandoc-settings.ps1.tmpl` clones [pandoc_settings]
+`run_onchange_before_10-clone-repos.ps1.tmpl` also clones [pandoc_settings]
 (templates, filters, CSL and CSS) to `$env:APPDATA\pandoc`, pandoc's user
-data directory, exactly once per machine on every profile.
+data directory, on every profile.
 Like the vimfiles clone, it does nothing if that path already exists.
 Updates are a manual `git pull` inside `$env:APPDATA\pandoc`.
+
+## Cloned Repositories
+
+`.chezmoidata/repos.yaml` lists the git repositories that
+`run_onchange_before_10-clone-repos.ps1.tmpl` clones on `chezmoi apply`
+(URL, destination path, optional `-c` settings, submodules and profiles).
+A repo is cloned only if its path does not exist yet, so the script can safely
+re-run whenever the list changes. To add a repo, append an entry there.
 
 ## Vim Dependencies
 

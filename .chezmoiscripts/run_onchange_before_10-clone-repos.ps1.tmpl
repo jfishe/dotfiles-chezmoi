@@ -1,0 +1,68 @@
+{{- if eq .chezmoi.os "windows" -}}
+{{- $repos := list -}}
+{{- range .repos -}}
+{{-   $profiles := index . "profiles" -}}
+{{-   if or (not $profiles) (has $.profile $profiles) -}}
+{{-     $repos = append $repos . -}}
+{{-   end -}}
+{{- end -}}
+#Requires -Version 5.1
+$ErrorActionPreference = 'Stop'
+
+# Filtered, JSON-embedded repo list from .chezmoidata/repos.yaml.
+# Editing repos.yaml changes this rendered block, which changes this
+# script's content hash -- that's what makes chezmoi re-run a
+# run_onchange_ script on the next `chezmoi apply`.
+$repos = @'
+{{ $repos | toJson }}
+'@ | ConvertFrom-Json
+
+# Git may have just been installed by run_onchange_before_00-install-packages
+# in this same `chezmoi apply`; pick up the PATH it wrote to the registry.
+$env:Path = @(
+    [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    [Environment]::GetEnvironmentVariable('Path', 'User')
+) -join ';'
+
+if (-not (Get-Command git -ErrorAction SilentlyContinue)) {
+    throw "git.exe not found on PATH. Git for Windows is normally installed " +
+          "by run_onchange_before_00-install-packages; install it, then " +
+          "re-run 'chezmoi apply' -- this script retries automatically " +
+          "since it only records success once every clone completes."
+}
+
+$failures = @()
+
+foreach ($repo in $repos) {
+    $path = $ExecutionContext.InvokeCommand.ExpandString($repo.path)
+
+    # Safety guard: if anything already exists at this path, never touch it.
+    # An existing clone may have local or unpushed changes, including
+    # locally-modified submodule pointers, that must never be reset or replaced.
+    if (Test-Path -LiteralPath $path) {
+        Write-Host "==> $path already exists, skipping clone"
+        continue
+    }
+
+    $gitArgs = @()
+    foreach ($setting in $repo.config) {
+        $gitArgs += @('-c', $setting)
+    }
+    $gitArgs += 'clone'
+    if ($repo.recurseSubmodules) {
+        $gitArgs += '--recurse-submodules'
+    }
+    $gitArgs += @($repo.url, $path)
+
+    Write-Host "==> Cloning $($repo.url) to $path"
+    git @gitArgs
+    if ($LASTEXITCODE -ne 0) {
+        Write-Warning "    git clone exited $LASTEXITCODE for $($repo.url)"
+        $failures += $repo.url
+    }
+}
+
+if ($failures.Count -gt 0) {
+    throw "git clone failed for: $($failures -join ', ')"
+}
+{{- end -}}
