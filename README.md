@@ -48,6 +48,16 @@ chezmoi apply
    (e.g. `dot_wslconfig.tmpl`) to vary content per machine.
    To answer non-interactively:
    `chezmoi init --promptString profile=home --apply`.
+   - On `work`, `init` also looks up your email in Active Directory
+     for git's `user.email` and stores it in the same file.
+     If the lookup finds nothing
+     (such as off the corporate network),
+     it prompts for `email`; to answer non-interactively,
+     add `--promptString email=<address>`.
+   - To repeat the lookup, delete `email` from `chezmoi.toml`
+     and run `chezmoi init` again.
+   - Machines set up before `email` was added must run `chezmoi init` once
+     after pulling (`chezmoi update --apply=false`) and before `chezmoi apply`.
 2. Edit Environment Variables for your account.
 3. Move Vim up in the `PATH`, so that `git`'s Vim does not conflict.
 
@@ -62,6 +72,8 @@ chezmoi apply
   KeePass2's SSH agent --- KeePass2 + KeeAgent must be running)
 - **Git** --- `.gitconfig`, global `gitignore/gitattributes`,
   commit message template
+  - `user.email` differs by `profile`
+    (personal on `home`; from Active Directory on `work`)
   - `pull.rebase = merges` to avoid merge commits on pull
   - `delta` as pager and interactive diff filter
   - `commit.template` points at `.gitmessage.txt`,

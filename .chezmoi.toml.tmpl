@@ -2,5 +2,19 @@
      third argument), not the data key, so keep both "profile" for
      `chezmoi init --promptString profile=<value>` to work non-interactively */ -}}
 {{ $profile := promptStringOnce . "profile" "profile" -}}
+{{/* git user.email. On work, use the stored value, then Active Directory, then
+     a prompt. Looked up here, not in dot_gitconfig.tmpl, so that apply and diff
+     work off the corporate network. */ -}}
+{{ $email := "jdfenw@gmail.com" -}}
+{{ if eq $profile "work" -}}
+{{   $email = get . "email" -}}
+{{   if and (not $email) (eq .chezmoi.os "windows") -}}
+{{     $email = output "powershell" "-NoProfile" "-NonInteractive" "-Command" `try { ([adsisearcher]('(samaccountname=' + $env:USERNAME + ')')).FindOne().Properties['mail'][0] } catch { }; exit 0` | trim -}}
+{{   end -}}
+{{   if not $email -}}
+{{     $email = promptString "email" -}}
+{{   end -}}
+{{ end -}}
 [data]
     profile = {{ $profile | quote }}
+    email = {{ $email | quote }}
