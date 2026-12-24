@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.0
+.VERSION 1.1.0
 
 .GUID fe23f6ee-90ce-4730-aafa-839929fe920c
 
@@ -25,6 +25,9 @@
 .EXTERNALSCRIPTDEPENDENCIES
 
 .RELEASENOTES
+1.1.0 Report uv tools and pixi global packages listed in tools.yaml that are not
+installed.
+
 1.0.0 Initial release: winget, uv tool and pixi global updates with a
 release cooldown.
 
@@ -49,6 +52,10 @@ are upgraded, each to the newest version whose manifest in
 microsoft/winget-pkgs is old enough (see WingetCooldown). uv tools use
 exclude-newer from uv.toml; pixi global environments use exclude-newer in the
 global manifest, which goes back to 7 days afterwards.
+
+All installed uv tools and pixi global environments are updated, listed or
+not. Those listed in .chezmoidata/tools.yaml for this profile but not
+installed are reported with the command to install them.
 
 .INPUTS
 None.
@@ -95,16 +102,23 @@ function Write-Step([string]$Message) {
     Write-Host "`n[$script:step/3] $Message" -ForegroundColor Cyan
 }
 
+# Entries of a .chezmoidata list that apply to this machine's profile.
+function Select-ProfileEntry($Entries, [string]$ProfileName) {
+    $Entries | Where-Object {
+        -not $_.PSObject.Properties['profiles'] -or -not $_.profiles -or
+        ($_.profiles -contains $ProfileName)
+    }
+}
+
 Write-Host "Cooldown: $days days"
 
 # ---------------------------------------------------------------------------
 Write-Step 'Upgrading winget packages'
 $data = & chezmoi data --format json | ConvertFrom-Json
 if ($LASTEXITCODE -ne 0) { throw 'chezmoi data failed' }
-$packages = @($data.packages | Where-Object {
-        -not $_.PSObject.Properties['profiles'] -or -not $_.profiles -or
-        ($_.profiles -contains $data.profile)
-    })
+$packages = @(Select-ProfileEntry $data.packages $data.profile)
+$uvTools = @(Select-ProfileEntry $data.uvTools $data.profile)
+$pixiGlobal = @(Select-ProfileEntry $data.pixiGlobal $data.profile)
 $installed = Get-WingetInstalledVersions
 
 foreach ($pkg in $packages) {
@@ -144,6 +158,19 @@ $env:Path = @(
 # ---------------------------------------------------------------------------
 Write-Step 'Upgrading uv tools'
 if (Get-Command uv -ErrorAction SilentlyContinue) {
+    # Tool lines are "<name> v<version>"; the others list executables.
+    $installedTools = @(& uv tool list | ForEach-Object {
+            if ($_ -match '^(\S+) v\d') { $Matches[1] }
+        })
+    if ($LASTEXITCODE -ne 0) { $failures.Add('uv tool list') }
+    foreach ($tool in $uvTools) {
+        if ($installedTools -contains $tool.name) { continue }
+        $with = if ($tool.PSObject.Properties['with']) {
+            -join ($tool.with | ForEach-Object { " --with $_" })
+        }
+        Write-Host "==> $($tool.name): not installed; run uv tool install $($tool.name)$with"
+    }
+
     # uv.toml sets exclude-newer = "7 days"; override it for this run only.
     $oldExclude = $env:UV_EXCLUDE_NEWER
     if ($days -ne $DefaultDays) { $env:UV_EXCLUDE_NEWER = "$days days" }
@@ -160,6 +187,14 @@ if (Get-Command uv -ErrorAction SilentlyContinue) {
 # ---------------------------------------------------------------------------
 Write-Step 'Updating pixi global environments'
 if (Get-Command pixi -ErrorAction SilentlyContinue) {
+    $json = & pixi global list --json | Out-String
+    if ($LASTEXITCODE -ne 0) { $failures.Add('pixi global list') }
+    $environments = $json | ConvertFrom-Json
+    foreach ($pkg in $pixiGlobal) {
+        if ($environments.name -contains $pkg.name) { continue }
+        Write-Host "==> $($pkg.name): not installed; run pixi global install $($pkg.name)"
+    }
+
     try {
         & pixi global exclude-newer set "${days}d" --no-sync
         if ($LASTEXITCODE -ne 0) { throw 'pixi global exclude-newer set failed' }

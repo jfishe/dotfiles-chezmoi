@@ -1,0 +1,26 @@
+# uv tools and pixi global packages installed by
+# .chezmoiscripts/run_onchange_after_30-install-tools.ps1.tmpl on `chezmoi apply`.
+#
+# Install-only: an entry removed from a list is not uninstalled. Updates are
+# done by Update-Dotfiles.ps1.
+#
+# Fields per entry:
+#   name      (required) PyPI package (uvTools) or conda-forge package
+#             (pixiGlobal; also the name of its global environment)
+#   with      (optional, uvTools only) list of extra packages installed into
+#             the tool's environment, each passed as --with
+#   profiles  (optional) list of profile names (see .chezmoi.toml.tmpl) this
+#             entry installs under, e.g. [work]. Omit to install on every
+#             profile.
+uvTools:
+  - name: cookiecutter
+    with: [jupyter-book]
+  - name: codespell
+  - name: doq
+  - name: panvimwiki
+  - name: prek
+  - name: rumdl
+pixiGlobal:
+  - name: make
+  - name: nodejs
+  - name: perl

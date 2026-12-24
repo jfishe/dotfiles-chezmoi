@@ -149,12 +149,27 @@ from the list.
 Installs take the newest release at least 7 days old
 (see [Updating](#updating)).
 
+## uv Tools and Pixi Global Packages
+
+`.chezmoidata/tools.yaml` lists the [uv tools] (`uvTools`)
+and [Pixi] global packages (`pixiGlobal`)
+that `.chezmoiscripts/run_onchange_after_30-install-tools.ps1.tmpl` installs on
+`chezmoi apply`.
+A uv tool can list extra packages for its environment with `with: [...]`,
+and any entry can be restricted to a profile via `profiles: [...]`.
+Editing `tools.yaml` re-triggers the script on the next `chezmoi apply`;
+like the winget list, this is install-only
+and never uninstalls an entry removed from the list.
+Installs take the newest release at least 7 days old
+(see [Updating](#updating)).
+
 ## Updating
 
 `Update-Dotfiles.ps1` (in the source directory, not applied) updates the winget
 packages in `packages.yaml` for this profile, uv tools and pixi global
 environments, skipping releases younger than 7 days: most malicious or broken
 releases are yanked within days.
+Entries in `tools.yaml` that are not installed are reported, not installed.
 
 ```powershell
 cd (chezmoi source-path)
@@ -223,8 +238,11 @@ like [Miniforge].
 # Invoke-RestMethod -UseBasicParsing https://pixi.sh/install.ps1 | Invoke-Expression
 
 # pixi global install starship
-pixi global install nodejs perl
 ```
+
+`chezmoi apply` installs the global packages in `.chezmoidata/tools.yaml`,
+including `nodejs` and `perl` for the [Vim Dependencies](#vim-dependencies)
+(see [uv Tools and Pixi Global Packages](#uv-tools-and-pixi-global-packages)).
 
 ## Vim Configuration
 
@@ -303,6 +321,7 @@ MIT --- see [LICENSE.txt].
 [github: server certificate verification failed]: https://stackoverflow.com/questions/35821245/github-server-certificate-verification-failed
 [How to fix ssl certificate problem unable to get local issuer certificate Git error]: https://komodor.com/learn/how-to-fix-ssl-certificate-problem-unable-to-get-local-issuer-certificate-git-error/
 [Pixi]: https://pixi.prefix.dev/latest/
+[uv tools]: https://docs.astral.sh/uv/guides/tools/
 [conda-forge]: https://conda-forge.org/
 [Miniforge]: https://docs.conda.io/projects/conda
 [Vim configuration]: https://github.com/jfishe/vimfiles
