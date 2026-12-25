@@ -129,9 +129,11 @@ chezmoi apply
   made that order depend on fragile alphabetical load order.
 - **Python / Jupyter** --- IPython profile and startup scripts,
   Jupyter notebook/lab/server config
-- **Claude Code** --- default `CLAUDE.md` project config
-  (uv-based Python project rules: package management, testing, linting,
-  type checking)
+- **Claude Code** --- global `CLAUDE.md`,
+  plus `rules/*.md` that load only for matching files
+  (Python, Markdown, Vimwiki, shell, Vim script).
+  Both are copies of `claude/` in [jfishe/dotfiles].
+  Edit them there, then copy them here.
 - **WSL** --- `.wslconfig`
   (GUI app support everywhere;
   mirrored networking + loopback only on the `home` profile)
@@ -347,4 +349,5 @@ MIT --- see [LICENSE.txt].
 [Conquer of Completion]: https://github.com/neoclide/coc.nvim
 [KeePass2]: https://keepass.info/
 [LICENSE.txt]: LICENSE.txt
+[jfishe/dotfiles]: https://github.com/jfishe/dotfiles
 [microsoft/winget-pkgs]: https://github.com/microsoft/winget-pkgs
